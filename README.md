@@ -6,7 +6,7 @@
 
 为什么用 Pangram，不用 GPTZero 这些？
 
-- **和 Turnitin 最合拍。** 同样 90 篇学术文本，以 50% 为界，两家有 [86 篇判定一致](https://textpulse.ai/research/ai-detector-agreement)，在比过的八款检测器里并列第一。
+- **和 Turnitin 最合拍。** 同样 90 篇学术文本，以 50% 为界，两家有 86 篇判定一致，在比过的八款检测器里并列第一（按[这份公开数据](https://doi.org/10.5281/zenodo.22003419)重算）。
 - **误判最少。** [芝加哥大学的评测](https://www.chicagobooth.edu/review/do-ai-detectors-work-well-enough-trust)里，它几乎没把人写的判成 AI。
 - **管理学顶刊用过。** *Organization Science* 拿它[测了 6,957 篇投稿](https://faculty.wharton.upenn.edu/wp-content/uploads/2026/04/More-Versus-Better.pdf)。
 
