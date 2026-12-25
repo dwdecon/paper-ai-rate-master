@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.DS_Store
+# 密钥和论文文件不进仓库
+key
+*.key
+.env*
+*.pem
+*_法语*.xml
+*_英文*.xml
+*_校对记录.md
+*片段清单*.txt
+*送检*.txt
+*.tex
+*.pdf
+*.docx

@@ -1,0 +1,40 @@
+# 中文	法语	英文。长词、专有名词优先；法语列可空。动词、常用词不要放进来。下面是经管论文通用词，再补上你自己的变量名、政策名和分组名。
+被解释变量	variable dépendante	dependent variable
+核心解释变量	variable explicative principale	main explanatory variable
+控制变量	variables de contrôle	control variables
+工具变量	variable instrumentale	instrumental variable
+排他性约束	restriction d'exclusion	exclusion restriction
+遗漏变量	variables omises	omitted variables
+反向因果	causalité inverse	reverse causality
+面板数据	données de panel	panel data
+描述性统计	statistiques descriptives	descriptive statistics
+双重差分	doubles différences	difference-in-differences
+双重差分模型	modèle de doubles différences	difference-in-differences design
+连续处理双重差分模型	modèle de doubles différences à traitement continu	continuous-treatment difference-in-differences design
+交错双重差分	doubles différences échelonnées	staggered difference-in-differences
+三重差分模型	modèle de triples différences	triple-differences design
+处理强度	intensité du traitement	treatment intensity
+平行趋势	tendances parallèles	parallel trends
+事件研究	étude d'événement	event study
+断点回归	régression sur discontinuité	regression discontinuity
+固定效应	effets fixes	fixed effects
+双向固定效应	effets fixes bidirectionnels	two-way fixed effects
+标准误	erreur type	standard error
+聚类到城市层面	regroupées au niveau de la ville	clustered at the city level
+一个标准差	un écart-type	one standard deviation
+核匹配	appariement par noyau	kernel matching
+半径匹配	appariement par rayon	radius matching
+倾向得分匹配	appariement par score de propension	propensity score matching
+安慰剂检验	test placebo	placebo test
+置换检验	test de permutation	randomization test
+稳健性检验	tests de robustesse	robustness checks
+内生性检验	tests d'endogénéité	endogeneity tests
+特征事实	faits stylisés	stylized facts
+异质性	hétérogénéité	heterogeneity
+机制	mécanisme	mechanism
+政策效应	effet de la politique	policy effect
+溢出效应	effets de débordement	spillover effects
+全要素生产率	productivité globale des facteurs	total factor productivity
+资源错配	mauvaise allocation des ressources	resource misallocation
+地级市	villes-préfectures	prefecture-level cities
+就业占比	part de l'emploi	employment share

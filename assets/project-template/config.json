@@ -1,0 +1,8 @@
+{
+ "context_zh": "本文是一篇实证经济学论文，投稿【期刊】。研究【一句话说清对象和处理】。核心结论是【一句话】。",
+ "context_fr": "Article d'économie empirique sur 【sujet】.",
+ "abbrev": [{"first": "“政策全称”（ABC）", "later": "“政策全称”", "use": "ABC"}],
+ "names": {"张三、李四": "Zhang & Li"},
+ "cites": {"Zhang et al., 2023": "zhang2023bibkey"},
+ "sections": {"2": "sec:background", "5.2": "subsec:robustness"}
+}
