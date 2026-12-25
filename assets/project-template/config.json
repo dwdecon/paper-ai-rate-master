@@ -4,5 +4,6 @@
  "abbrev": [{"first": "“政策全称”（ABC）", "later": "“政策全称”", "use": "ABC"}],
  "names": {"张三、李四": "Zhang & Li"},
  "cites": {"Zhang et al., 2023": "zhang2023bibkey"},
- "sections": {"2": "sec:background", "5.2": "subsec:robustness"}
+ "sections": {"2": "sec:background", "5.2": "subsec:robustness"},
+ "refs": {"Table 3": "tab:baseline", "Figure 2": "fig:trend", "Eq. 1": "eq:did", "Appendix B": "app:data"}
 }
