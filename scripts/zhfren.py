@@ -1,16 +1,19 @@
 #!/usr/bin/env python3
-"""中文 -> 法语 -> 英文（DeepL），面向经管论文。只用标准库。
+"""中文 -> 法语 -> 英文，面向经管论文。只用标准库。fr / en / direct 走 DeepL；用别的翻译工具走 export / import，不联网。
 
   python3 zhfren.py --proj DIR check  稿.md 标题...            预处理预览，不联网
   python3 zhfren.py --proj DIR fr     稿.md 前缀 标题...       得到 前缀_法语.xml
   python3 zhfren.py --proj DIR en     稿.md 前缀 标题...       读 前缀_法语_校对.xml，得到 前缀_英文.xml
   python3 zhfren.py --proj DIR direct 稿.md 前缀 标题...       直接中译英（对照用），得到 前缀_英文.xml
   python3 zhfren.py --proj DIR verify 稿.md 英文.md 标题...    校对后的英文对中文：数字、单位、引用、术语、残留中文
+  python3 zhfren.py --proj DIR export 来源 待译.txt 标题...          换别的翻译工具：公式和引用换成 [[编号]]，译文里原样保留
+  python3 zhfren.py --proj DIR import 来源 译文.txt 输出.xml 标题...  译文导回，编号、段数对不上就不写文件；数字、单位、术语有出入会列出来
+                                                              来源是 稿.md，或上一步的 .xml（不用写标题）
   python3 zhfren.py fix 输入.xml 修改.tsv 输出.xml|.md         套用校对（每行：原因<Tab>原文<Tab>改后），并写 校对记录
 可加 --only 4,5 只处理这几段（跨节连续编号，从 1 起）。
 
 DIR 里要有 config.json 和 glossary.tsv（见 assets/project-template）。
-密钥：环境变量 DEEPL_API_KEY，或 ~/.config/deepl/key。不要放进论文文件夹。"""
+DeepL 密钥（用别的工具不需要）：环境变量 DEEPL_API_KEY，或 ~/.config/deepl/key。不要放进论文文件夹。"""
 import collections, concurrent.futures as cf, hashlib, html, json, os, re, sys, urllib.error, urllib.request
 import time, random
 
@@ -205,6 +208,36 @@ def translate(step, path, pre, titles, only):
         if k: print(f'第 {i} 段', k)
     print('\n' + '\n\n'.join(map(clean, out)))
 
+# ---------- 换别的翻译工具：导出待译稿，导回译文 ----------
+HOLE = re.compile(r'[\[【［]\s*[\[【［]\s*(\d+)\s*[\]】］]\s*[\]】］]')      # 有的工具会加空格或换成全角括号，都认
+def paras(t): return [x.strip() for x in re.split(r'\n\s*\n', t.replace('\r', '')) if x.strip()]
+def locked(path, titles, only):
+    if path.endswith('.xml'): ps = paras(open(path, encoding='utf-8').read()); ps = [ps[i - 1] for i in only] if only else ps
+    else: ps = source(path, titles, only)
+    keep = []
+    def hole(m): keep.append(m.group()); return f'[[{len(keep)}]]'
+    return ps, [html.unescape(re.sub(r'<([mc])>.*?</\1>', hole, p)) for p in ps], keep
+def is_fr(t):
+    w = collections.Counter(re.findall(r'[a-zà-ÿ]+', clean(t).lower()))
+    return sum(w[x] for x in ('le', 'la', 'les', 'des', 'du', 'et', 'est')) > sum(w[x] for x in ('the', 'of', 'and', 'is', 'to'))
+def export(path, out, titles, only):
+    ps, txt, keep = locked(path, titles, only); assert ps, '没有取到段落：来源是 .md 时要写标题'
+    open(out, 'w', encoding='utf-8').write('\n\n'.join(txt) + '\n')
+    print('输出', out, '| 段数', len(ps), '字符数', sum(map(len, txt)), '| 锁住公式和引用', len(keep), '处。翻译时段落之间留空行，[[编号]] 原样保留')
+def bring_back(path, got, out, titles, only):
+    ps, txt, keep = locked(path, titles, only); new = paras(open(got, encoding='utf-8-sig').read())
+    if len(new) != len(ps): sys.exit(f'没有写出文件。来源 {len(ps)} 段，译文 {len(new)} 段，对不上')
+    want, have = ([collections.Counter(map(int, HOLE.findall(p))) for p in x] for x in (txt, new))
+    bad = [f'第 {i} 段：少了 {sorted((a - b).elements())}，多了 {sorted((b - a).elements())}' for i, (a, b) in enumerate(zip(want, have), 1) if a != b]
+    if bad: sys.exit('没有写出文件。公式和引用的编号对不上：\n' + '\n'.join(bad))
+    res = [HOLE.sub(lambda m: keep[int(m.group(1)) - 1], html.escape(t, quote=False)) for t in new]
+    open(out, 'w', encoding='utf-8').write('\n\n'.join(res) + '\n'); print('输出', out, '| 词数', sum(len(clean(e).split()) for e in res))
+    n = lambda x: fr2en(x) if not CJK.search(clean(x)) and is_fr(x) else x
+    for i, (z, e) in enumerate(zip(ps, res), 1):
+        k = check(n(z), n(e)); m = [] if is_fr(e) else terms(z, e)
+        if m: k.append('术语未命中 ' + '、'.join(m))
+        if k: print(f'第 {i} 段', k)
+
 def fix(inp, tsv, outp):
     t = open(inp, encoding='utf-8').read(); rec = '# 校对记录\n\n| 原因 | 原译 | 校对后 |\n|---|---|---|\n'; bad = []
     rows = [l.rstrip('\r\n').split('\t') for l in open(tsv, encoding='utf-8') if l.strip() and l[0] != '#']
@@ -224,6 +257,8 @@ def main():
     assert '--proj' in a, '缺 --proj 项目设置目录'
     i = a.index('--proj'); load(a[i+1]); del a[i:i+2]; cmd, path, *r = a
     if cmd == 'check': ps = source(path, r, only); print('\n\n'.join(ps)); print('\n段数', len(ps), '字符数', sum(map(len, ps)))
+    elif cmd == 'export': export(path, r[0], r[1:], only)
+    elif cmd == 'import': bring_back(path, r[0], r[1], r[2:], only)
     elif cmd in ('fr', 'en', 'direct'): translate(cmd, path, r[0], r[1:], only)
     elif cmd == 'verify':
         zh = source(path, r[1:], only); en = open(r[0], encoding='utf-8').read().strip().split('\n\n'); bad = 0

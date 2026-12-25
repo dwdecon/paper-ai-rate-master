@@ -119,3 +119,16 @@
 - Pangram 说明其检测方式：https://www.pangram.com/our-model/how-it-works
 
 以上是大样本的平均情况，不是定律。这篇论文引言的后半由模型起草再翻译，单独送检也判为人写。能确定的是换翻译工具、加翻译轮次没有用，差别在写法。最省事的办法仍然是作者自己动笔写底稿。
+
+## 为什么推荐 DeepL 和 Pangram
+只是推荐，不是必需。用户问起时照实说，对它们不利的结果也一起说。
+
+**Pangram**
+- 芝加哥大学布斯商学院 Jabarian 和 Imas 的评测（约 2,000 段人写文字和对应的 AI 版本，三款商业检测器加一款开源模型）：Pangram 误判最少，几乎为 0；区分人写和 AI 写的得分不低于 99.8%，GPTZero 在短文上为 96%。但漏判是 GPTZero 略少：约 0–2%，Pangram 约 2–4%。50 词以下的短文三款都会变差。https://www.chicagobooth.edu/review/do-ai-detectors-work-well-enough-trust ，论文 https://www.nber.org/papers/w34223
+- Epoch AI（2026 年 7 月，每段约 500 词）：495 段人写文字，Pangram 和 GPTZero 都是 0 误判，Originality.ai 误判 19 段。让模型模仿特定作者的文风时，三款都会漏。https://epoch.ai/data-insights/ai-detectors-false-negatives
+- 美国癌症研究协会用它筛查过 10 本期刊 2021–2024 年的投稿和审稿意见。https://www.infodocket.com/2025/09/11/report-ai-tool-detects-llm-generated-text-in-research-papers-and-peer-reviews/
+- 这两份评测用的都是当时的版本，不是我们用的 4.2，体裁也不是经管论文。
+
+**DeepL**
+- 接口能锁住标签里的公式和引用、挂术语表、逐次附上翻译规则，`zhfren.py` 靠这三样。
+- 和 AI 率无关：同样的底稿换成谷歌翻译加 DeepL 经典模型，仍为 100%（第 20 次，只比过一次）。
