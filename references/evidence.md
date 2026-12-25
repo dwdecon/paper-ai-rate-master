@@ -123,7 +123,27 @@
 ## 为什么推荐 DeepL 和 Pangram
 只是推荐，不是必需。用户问起时照实说，对它们不利的结果也一起说。
 
-**Pangram**
+**Pangram 和 Turnitin 有多接近**
+- TextPulse 2026 年 8 月用九款检测器测了同样 90 篇学术文本（人写、AI 写、人机混写各 30 篇），原始分数公开（https://doi.org/10.5281/zenodo.22003419 ），下面是我们用它重算的，和 Turnitin 比：
+
+| 检测器 | 以 50% 为界判定一致 | 分数平均差 | 其中人机混写的平均差 |
+|---|---|---|---|
+| Pangram | 86/90 | 8.7 | 17.0 |
+| Copyleaks | 86/90 | 12.4 | 28.0 |
+| QuillBot | 85/90 | 11.0 | 22.9 |
+| ZeroGPT | 82/90 | 10.9 | 17.1 |
+| GPTZero | 74/79（11 篇没有分数） | 8.2 | 19.6 |
+| Originality.ai | 75/90 | 18.5 | 46.2 |
+| Winston | 74/89 | 18.1 | 42.6 |
+| Sapling | 64/90 | 26.3 | 48.8 |
+
+- 只看两家都有分数的 79 篇，Pangram 比 GPTZero 平均近 0.9 分，95% 区间 −0.9 到 2.7，分不出高下。
+- 人机混写的 30 篇里，Pangram 和 Turnitin 的分数高低基本没有相关（秩相关 −0.05）。所以**只能说整体判定最合拍，不能用 Pangram 的分数推算 Turnitin 的分数**。
+- 反面证据：布鲁塞尔自由大学 2026 年用 160 篇已知来源的文章测了四款，Pangram 最准，Turnitin、GPTZero、Copyleaks 都明显低估 AI 内容（摘要，https://doi.org/10.1007/s40979-026-00226-w ；全文没读到）。换句话说，Pangram 往往更严。
+- TextPulse 自己卖改写工具，不算中立；数据公开、可以重算，但只有 90 篇英文短文。
+
+**Pangram 的其他依据**
+- *Organization Science*（管理学）2026 年的社论用 Pangram 3.1 测了 6,957 篇首次投稿：https://faculty.wharton.upenn.edu/wp-content/uploads/2026/04/More-Versus-Better.pdf
 - 芝加哥大学布斯商学院 Jabarian 和 Imas 的评测（约 2,000 段人写文字和对应的 AI 版本，三款商业检测器加一款开源模型）：Pangram 误判最少，几乎为 0；区分人写和 AI 写的得分不低于 99.8%，GPTZero 在短文上为 96%。但漏判是 GPTZero 略少：约 0–2%，Pangram 约 2–4%。50 词以下的短文三款都会变差。https://www.chicagobooth.edu/review/do-ai-detectors-work-well-enough-trust ，论文 https://www.nber.org/papers/w34223
 - Epoch AI（2026 年 7 月，每段约 500 词）：495 段人写文字，Pangram 和 GPTZero 都是 0 误判，Originality.ai 误判 19 段。让模型模仿特定作者的文风时，三款都会漏。https://epoch.ai/data-insights/ai-detectors-false-negatives
 - 美国癌症研究协会用它筛查过 10 本期刊 2021–2024 年的投稿和审稿意见。https://www.infodocket.com/2025/09/11/report-ai-tool-detects-llm-generated-text-in-research-papers-and-peer-reviews/

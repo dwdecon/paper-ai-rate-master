@@ -4,13 +4,13 @@
 
 在写论文时，大家都遇到过一个尴尬：把底稿交给大语言模型起草或润色一遍，看着语言非常流畅，但是往 AI 检测网站一测却弹出 99%。在最近的 AI + 科研写作实操中，我们遇到了同样的难题：在人工 + AI 的写作中，大模型的润色非常漂亮，但是放到 Pangram 4.2 里一测，AI 率 99%。看来把英文修漂亮，并不能把 AI 率降下来（Pangram 是一个 AI 文本检测网站，会算出一篇文章里 AI 写的、AI 辅助的和人写的各占多少，再把可疑片段标成红色）。
 
-检测工具不少，为什么选 Pangram，没选 GPTZero 这些？主要看中三点：
+为什么用 Pangram，不用 GPTZero 这些？
 
-- **判得准。** 芝加哥大学布斯商学院的两位研究者找来约 2,000 段人写的文字，再让大模型各写一份对应的，拿去横向测了四款检测器，[Pangram 成绩最好](https://www.chicagobooth.edu/review/do-ai-detectors-work-well-enough-trust)：把人写的误判成 AI 的比例几乎为 0；区分人写和 AI 写的得分从没低于 99.8%，GPTZero 在短文上是 96%。
-- **期刊真的在用。** 美国癌症研究协会（AACR）用它[筛查过旗下 10 本期刊的投稿](https://www.infodocket.com/2025/09/11/report-ai-tool-detects-llm-generated-text-in-research-papers-and-peer-reviews/)，光摘要就查了 46,500 篇。
-- **改起来有数。** 它把“AI 辅助”单独列一类，每个片段都标出词数和把握大小，该先改哪一段，看一眼就知道。
+- **和 Turnitin 最合拍。** 同样 90 篇学术文本，以 50% 为界，两家有 [86 篇判定一致](https://textpulse.ai/research/ai-detector-agreement)，在比过的八款检测器里并列第一。
+- **误判最少。** [芝加哥大学的评测](https://www.chicagobooth.edu/review/do-ai-detectors-work-well-enough-trust)里，它几乎没把人写的判成 AI。
+- **管理学顶刊用过。** *Organization Science* 拿它[测了 6,957 篇投稿](https://faculty.wharton.upenn.edu/wp-content/uploads/2026/04/More-Versus-Better.pdf)。
 
-GPTZero 其实也不差，同一份评测里它漏掉的 AI 文本还略少一些；[Epoch AI 2026 年 7 月的测试](https://epoch.ai/data-insights/ai-detectors-false-negatives)中，两家对 495 段人写的文字都没有误判。你用惯了它，这套流程照样能跑。
+不过分数不能直接换算，人机混写的文本两家平均还差 17 分。学校认 Turnitin 的话，最后以 Turnitin 为准。
 
 为了既把稿子改通顺，又把标红的比例降下来，我们做了“论文降 AI 率大师”（`paper-ai-rate-master`），专门用于经管类英文论文的润色与降 AI 率。它打包成了 [Claude Code](https://claude.com/claude-code) 以及所有 agent 均可使用的 skill。
 
@@ -137,28 +137,16 @@ GPTZero 其实也不差，同一份评测里它漏掉的 AI 文本还略少一�
 
 ## 安装与使用
 
-运行环境只要 Python 3.9 以上，不用装别的包。
+运行环境只要 Python 3.9 以上，不用装别的包。翻译和检测工具自选，没有常用的就用我们推荐的：
 
-**翻译和检测用什么工具，你说了算**，平时用惯了哪个就用哪个。手上还没有的话，我们推荐 DeepL 加 Pangram：
-
-- **翻译推荐 DeepL，图的是省事。** 公式和引用可以锁住不翻，术语表能让同一个词从头到尾只有一个译法，脚本也已经接好，一条命令就跑完。不过别指望它帮你降 AI 率：我们换过别的翻译软件，标红的段落照样是 100%。所以用惯了别家，不用特意换。
-- **检测推荐 Pangram，图的是准，也好改。** 理由开头讲过了，另外仓库里的 36 次记录都是用它测的，拿你的结果来对照最方便。只有一种情况别听我们的：学校或期刊指定了检测工具，就用他们指定的那个，不同工具的分数不能互相换算。
-
-这两家的入口都在这里，点进去就能注册：
-
-| 服务 | 注册 | 密钥 | 费用（2026 年 12 月查的） |
+| 推荐 | 为什么 | 入口 | 费用（2026 年 12 月） |
 | --- | --- | --- | --- |
-| DeepL API（翻译） | [注册 Developer 套餐](https://www.deepl.com/en/signup?cta=checkout&is_api=true&productId=api-developer) | [复制 API 密钥](https://www.deepl.com/your-account/keys) | 免费，一次性送 100 万字符，够一篇论文走好几遍；用完看[付费套餐](https://www.deepl.com/en/pro#api) |
-| Pangram（检测） | [注册账号](https://www.pangram.com/signup) | 网页送检不用密钥；想接程序再去[申请 API](https://www.pangram.com/solutions/api) | 免费版每天 20 额度，约 2,000 词，够测一次摘要加短引言；个人版每月 20 美元、30 万词，见[价格页](https://www.pangram.com/pricing) |
+| DeepL（翻译） | 能锁住公式和引用、统一术语，脚本已接好 | [注册](https://www.deepl.com/en/signup?cta=checkout&is_api=true&productId=api-developer) · [密钥](https://www.deepl.com/your-account/keys) | 免费送 100 万字符，用完看[套餐](https://www.deepl.com/en/pro#api) |
+| Pangram（检测） | 理由见开头 | [注册](https://www.pangram.com/signup) · [API（可不用）](https://www.pangram.com/solutions/api) | 每天免费约 2,000 词，[每月 20 美元](https://www.pangram.com/pricing) 30 万词 |
 
-注册 DeepL 时有两个小坑。一是平时用网页翻译的账号不能直接拿来用，要先退出，[另外注册一个 API 账号](https://developers.deepl.com/docs/getting-started/quickstart)。二是“不拿你的文本做训练”这一条，套餐页只写在付费的 Growth 里，免费的 Developer 没写，论文还没发表的话，自己掂量一下。
+DeepL 的网页翻译账号不能直接用，要[另外注册 API 账号](https://developers.deepl.com/docs/getting-started/quickstart)；它的免费套餐没写“不拿你的文本做训练”，论文还没发表的话，自己掂量一下。
 
-想用自己的工具，直接跟 agent 说一声“翻译用某某，检测用某某”就行，它会这样接上：
-
-| 环节 | 用推荐的工具 | 用自己的工具 |
-| --- | --- | --- |
-| 翻译 | `zhfren.py` 直接调 DeepL | `zhfren.py export` 导出待译稿，公式和引用先换成 `[[1]]` 这样的编号；贴进你的翻译软件，译文再用 `import` 导回来，编号、段数、数字对不上会提醒 |
-| 检测 | 复制 Pangram 的 Details 清单，交给 `segmap.py` | 把被标出的句子整理成每行一条“AI、制表符、原句”，同样交给 `segmap.py`；只给总分的工具，就从讨论、政策、理论这几类最难的段落改起 |
+想用自己的工具，跟 agent 说一声就行，做法写在 [SKILL.md](SKILL.md) 第 3、5 步。学校或期刊指定了检测工具，就用指定的。
 
 先把仓库装好：
 
