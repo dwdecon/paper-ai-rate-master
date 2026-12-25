@@ -8,15 +8,20 @@ FONT = "-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK 
 W, X0, BW, H, STEP = 860, 372, 460, 22, 40; KEYS = ('AI', 'AI辅助', '人写')
 def draw(name, title, sub, rows, foot):
     for mode, c in THEME.items():
-        top = 128; bottom = top + STEP * len(rows); height = bottom + 26 + 18 * len(foot); o = []
+        top = 128; ys = []; y = top                      # rows 里的字符串是分组标题
+        for r in rows: ys.append(y); y += 34 if isinstance(r, str) else STEP
+        bottom = y; height = bottom + 26 + 18 * len(foot); o = []
         t = lambda x, y, s, size=13, fill='ink', anchor='start', w=400: o.append(f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{c.get(fill, fill)}" text-anchor="{anchor}" font-weight="{w}">{html.escape(s)}</text>')
         t(20, 34, title, 18, w=600); t(20, 57, sub, 13, 'sub')
         x = X0
         for k in KEYS: o.append(f'<rect x="{x}" y="76" width="12" height="12" rx="3" fill="{c[k]}"/>'); t(x + 18, 87, {'AI': 'AI', 'AI辅助': 'AI 辅助', '人写': '人写'}[k], 13, 'sub'); x += 18 + (34 if k == 'AI' else 70)
         t(X0 - 14, 87, 'AI 率', 13, 'sub', 'end')
         gx = X0 + BW * .15
-        for i, (n, lab) in enumerate(rows):
-            r = ROWS[n]; y = top + STEP * i; v = [float(r[k]) if r[k] else None for k in KEYS]
+        for y, row in zip(ys, rows):
+            if isinstance(row, str):
+                if y > top: o.append(f'<line x1="20" y1="{y-7}" x2="{X0+BW}" y2="{y-7}" stroke="{c["line"]}"/>')
+                t(20, y + 17, row, 14, w=600); continue
+            n, lab = row; r = ROWS[n]; v = [float(r[k]) if r[k] else None for k in KEYS]
             t(20, y + 15.5, lab); t(X0 - 14, y + 16, r['AI'] + '%', 15, anchor='end', w=600)
             known = [q for q in v if q is not None]; scale = 100 / sum(known) if None not in v else 1; x = X0
             segs = [(k, q * scale) for k, q in zip(KEYS, v) if q]
@@ -28,12 +33,14 @@ def draw(name, title, sub, rows, foot):
                 x += w
         o.append(f'<line x1="{gx:.1f}" y1="{top-12}" x2="{gx:.1f}" y2="{bottom-STEP+H+8}" stroke="{c["ink"]}" stroke-width="1.5" stroke-dasharray="3 3"/>'); t(gx, top - 17, '目标 15%', 12, 'sub', 'middle')
         for i, f in enumerate(foot): t(20, bottom + 18 + 18 * i, f, 12, 'sub')
-        alt = html.escape(title + '：' + '；'.join(f'{l} AI {ROWS[n]["AI"]}%' for n, l in rows))
+        alt = html.escape(title + '：' + '；'.join(f'{l} AI {ROWS[n]["AI"]}%' for n, l in (q for q in rows if not isinstance(q, str))))
         open(os.path.join(HERE, f'{name}-{mode}.svg'), 'w', encoding='utf-8').write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {height}" width="{W}" height="{height}" role="img" aria-label="{alt}" font-family="{FONT}"><rect width="{W}" height="{height}" fill="{c["bg"]}"/>' + ''.join(o) + '</svg>\n')
 draw('ai-rate-fulltext', '正文 AI 率：99% → 14%', '同一篇经管英文论文，Pangram 4.2，每行是一次整篇检测', [
     (1, '原稿：模型直接写并润色'), (17, '照搬引言的写法'), (31, '按段落类型重写约六成段落'), (32, '照标红清单改 21 段'), (33, '再改 11 段'), (34, '7 段删掉重复内容')],
     ['第 1 行含摘要和引言，当时只记录了 AI 一项；其余各行为第 2 节至附录，约 1–1.2 万词。', '分数本身有 1–2 个点的波动，15% 和 14% 不必当成有差别。'])
-draw('ai-rate-intro', '摘要和引言 AI 率：59% → 11%，中间反复过', '全部 12 次检测，按先后顺序，约 2,000 词', [
-    (2, '作者手改的中文，直接中译英'), (3, '同上，不加翻译规则'), (4, '先编辑中文底稿'), (6, '翻译规则改为贴近原文'), (8, '同一底稿，改走中→法→英'), (9, '重写红段：短句、对仗'),
-    (10, '再重写：用动词，写具体内容'), (11, '再改 4 处：口语短句增多'), (12, '删重复内容'), (13, '长句叙述，所有红段一起改'), (15, '改回语义漂移'), (16, '摘要补回内容，压到 250 词')],
-    ['分数波动大，变差的几次也列出。最后采用的是末行 11% 的版本，不是最低的 4%：4% 那版有语义漂移。'])
+draw('ai-rate-intro', '摘要和引言：12 次检测都做了什么', '按先后顺序，约 2,000 词，每行是一次检测', [
+    '第 1 步　调翻译：59% → 31%', (2, '中文直接译成英文，带一套翻译规则'), (3, '去掉翻译规则'), (4, '翻译前先编辑中文底稿'), (6, '翻译规则改成“贴近原文”'), (8, '先译成法文，再译成英文'),
+    '第 2 步　零散改红段：在 24%–42% 之间来回', (9, '红段改成短句和对仗'), (10, '红段改用动词，写具体内容'), (11, '又改了 4 处，口语短句变多'), (12, '退回写具体内容那版，删掉重复'),
+    '第 3 步　一起重写：4%', (13, '所有红段一起改成顺着事实讲的长句'),
+    '第 4 步　改回原意：11%', (15, '把走样的意思改回来'), (16, '补回摘要内容，压到 250 词（采用）')],
+    ['没有采用最低的 4%：那一版有几处意思和原文不一样。'])

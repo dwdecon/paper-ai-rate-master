@@ -2,92 +2,112 @@
 
 # econ-polish-ai-rate
 
-经管英文论文的**润色与降 AI 率**工作流，做成了一个 [Claude Code](https://claude.com/claude-code) skill，里面的脚本也可以单独用。
+写英文实证论文的人多半遇到过这种尴尬：底稿交给大模型起草或润色一遍，英文看着挺像样，往 AI 检测工具里一丢却弹出个 99%。我们最初那版 10,630 词的全文原稿就是这个下场——模型直写并润色得干干净净，放到 Pangram 4.2 里一测，AI 率 99%。看来把英文修漂亮，并不能把 AI 率降下来。
 
-改的是写法，不动意思：数字、显著性、结论强弱、引用都要和原版一致，译文要通顺可读，然后才谈 AI 率。
+这里先解释一句，Pangram 是一个 AI 文本检测网站，会算出一篇文章里 AI 写的、AI 辅助的和人写的各占多少，再把可疑片段标成红色。为了既把稿子改通顺，又把标红的比例降下来，我们做了 `econ-polish-ai-rate`，专门用于经管类英文论文的润色与降 AI 率。它打包成了 [Claude Code](https://claude.com/claude-code) 的 skill（也就是给 Claude Code 用的一套操作说明加脚本），里面的 Python 脚本也可以单独用。
+
+动笔之前我们定了个先后顺序：意思准确排第一，通顺可读排第二，AI 率排第三。数字、显著性、结论强弱和引用，一概不许动。
+
+## 36 次实测，先看结果
+
+所有数据都来自一篇真实的经管实证论文。我们在 Pangram 4.2 上测了 36 次，花了约 1,230 额度，逐次记录在 [docs/results.csv](docs/results.csv) 里，改完变差的几次也都留着，没删记录。下表是各部分从最初到最后采用版的对照：
+
+| 稿件部分 | 初始 AI 率 | 最终采用版 AI 率 | AI 辅助 / 人写 | 词数 |
+| --- | --- | --- | --- | --- |
+| 全文原稿（模型直写并润色） | 99% | — | — | 10,630 |
+| 摘要与引言 | 59% | 11% | 13% / 76% | 2,279 |
+| 第 2 节至附录 | 76% | 14% | 10% / 76% | 11,885 |
+| 政策建议（单独送检） | 25% | 4% | 18% / 78% | 1,177 |
+
+其中第 2 节至附录的变化最曲折。我们本来打算直接照搬引言的写法，结果测出来还是 76%；改为按段落类型重写约六成段落后降到 24%；接着照检测器的标红清单改一轮到 16%，又改一轮到 15%，最后删掉重复内容落到 14%。正文六个版本的对比画在下面：
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/ai-rate-fulltext-dark.svg">
   <img alt="正文 AI 率对比：原稿 99%，照搬引言写法 76%，按段落类型重写 24%，照清单改 16%，再改 15%，删重复 14%" src="docs/ai-rate-fulltext-light.svg">
 </picture>
 
-## 实测结果
+## 摘要和引言走过的四步弯路
 
-来自一篇真实的经管实证论文，Pangram 4.2，共 36 次检测，约 1,230 额度。
+这套办法怎么试出来的，看摘要和引言这 12 次检测最清楚，前后走了四步：
 
-| 部分 | 起点 | 最后采用的版本 | 词数 |
-|---|---|---|---|
-| 全文原稿（模型直接写并润色） | AI 99% | – | 10,630 |
-| 摘要和引言 | AI 59% | **AI 11%** / 辅助 13% / 人写 76% | 2,279 |
-| 第 2 节至附录 | AI 76% | **AI 14%** / 辅助 10% / 人写 76% | 11,885 |
-| 政策一节（重写后单独送检） | 第一稿 AI 25% | **AI 4%** / 辅助 18% / 人写 78% | 1,177 |
+<img alt="摘要和引言的四步：1 调翻译，59% 到 31%，有降但不够；2 零散改，24% 到 42% 来回反复；3 一起重写，4%，降下来了但意思走了样；4 改回原意，11%，采用这一版" src="docs/img/story.jpg">
 
-过程并不顺，变差的几次也都留着。逐次数据见 [`docs/results.csv`](docs/results.csv)。
+第一步折腾翻译。改规则、先编辑中文底稿、先译成法文再译成英文，一轮轮试下来，AI 率从 59% 降到 31%，有降但还不够。
+
+第二步挑被标红的段落零散修补，分数却在 24% 到 42% 之间来回反复。其中有两次我们特意改成短句、对仗和偏口语的写法，以为这样更像人话，送检后分数反而升高了。
+
+第三步干脆把所有被标红的段落一起重写，改成顺着事实讲的长句，AI 率一下掉到 4%。正准备收工，回头拿原版逐句对读却揪出 12 处语义漂移——也就是改着改着意思变了——最严重的一处把“相对下降”写成了“下降”，等于把结论改歪了。
+
+第四步只能老实把原意改回来，再补回摘要内容并压到 250 词，结果是 11%。我们采用的是 11% 这一版，没有用最低的 4%。这 12 次检测的逐次明细折在下面，有兴趣可以点开对照：
+
+<details>
+<summary>展开看 12 次检测的明细</summary>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/ai-rate-intro-dark.svg">
-  <img alt="摘要和引言 12 次检测的 AI 率依次为 59%、74%、47%、41%、31%、39%、24%、42%、30%、4%、11%、11%" src="docs/ai-rate-intro-light.svg">
+  <img alt="摘要和引言 12 次检测，按四步分组。调翻译：59%、74%、47%、41%、31%；零散改：39%、24%、42%、30%；一起重写：4%；改回原意：11%、11%" src="docs/ai-rate-intro-light.svg">
 </picture>
 
-> **先看清楚这些数字能说明什么。** 只有一篇论文、一个检测器、一个版本，还没有第二篇验证。分数会波动，检测器也会更新，不保证你的论文能得到同样的结果。
+</details>
 
-## 我们学到的
+## 踩出来的几条规律，顺便认个错
+
+几轮试下来我们才死心：翻译规则、切句方式和翻译软件都换过一遍，被标红的段落还是没救回来。真正起作用的，是改中文底稿的写法。
 
 <img alt="左：换三次翻译，标红还在。右：重写底稿，标红留在旧稿上" src="docs/img/lesson.jpg">
 
-| 有用 | 没用 |
-|---|---|
-| 按段落类型重写底稿（76% → 24%，降得最多的一步） | 换翻译规则、切句方式、翻译软件（标红段几乎不动） |
-| 照清单重写红段，做两轮（第一轮 15 段转绿 5 段，第二轮 11 段转绿 2 段） | 同一段磨第三轮（7 段里没有一段转绿） |
-| 讨论和政策磨不动时改结构：删掉讨论小节，数字移进建议（政策一节降到 4%） | 短句、对仗、口语化（分数反而升高） |
-| 按原文顺序整篇送检 | 把红段拼成小批反复试（花了 205 额度，推不出全文分数） |
+就算改底稿，同一段反复死磕，收益也很快见底。正文第一轮改了 15 个大半被标红的段落，5 段基本不再标红；第二轮改 11 段，只救回 2 段；第三轮改 7 段，一段也没有。
 
-**哪类段落最难？** 下面是四次整篇检测里，头一次和最后一次的红词占比：
+另外，不同段落的难易程度差得很远。下表对比了第一次和第四次整篇检测里，各类段落中被标红的词所占的比例：
 
-| 段落类型 | 头一次 | 最后一次 |
-|---|---|---|
+| 段落类型 | 第一次整篇检测 | 第四次整篇检测 |
+| --- | --- | --- |
 | 基准与稳健性 | 13% | 0% |
 | 结论 | 8% | 0% |
 | 机制与异质性 | 15% | 10% |
 | 背景与典型事实 | 16% | 15% |
 | 数据与模型 | 32% | 16% |
 | 理论 | 29% | 17% |
-| **讨论与政策** | **72%** | **61%** |
+| 讨论与政策 | 72% | 61% |
 
-我们还查了段首有没有数据、句长、连接词、数字密度，**没有哪个表面特征能预测一段会不会标红**，所以不要照着指标去凑句子。证据和把握程度见 [`references/evidence.md`](references/evidence.md)，各类段落的写法和例子见 [`references/writing-recipe.md`](references/writing-recipe.md)。
+讨论和政策最难改，四次整篇检测里被标红的词一直占六到八成。措辞改不动时，我们动了结构：把只是复述结果的讨论小节删掉，里面的数字搬到政策建议里当依据；政策建议先后两稿单独送检，才从第一稿的 25% 降到了第二稿的 4%。
 
-## 流程
+另外还有两个花钱买来的教训。一是别贪省事把被标红的段落拼成小批反复试——我们这么测花掉 205 额度，结果根本推不出全文的分数，最后还是得按原文顺序整篇送检。二是我们公开打过自己的脸：上一版说明里曾写过“段首先摆数据”很有效，后来逐段统计才发现，段首有没有数据、句子长短、连接词多少、数字密不密，都预测不了一段会不会被标红，于是把那条更正了。写稿时也别照着这些表面指标凑句子。
+
+各项结论的证据和把握程度见 [references/evidence.md](references/evidence.md)，各类段落的写法和虚构例子见 [references/writing-recipe.md](references/writing-recipe.md)。
+
+## 这套流程怎么跑
+
+动笔前先别急着改词句，把准备工作做完：冻结原版文稿、统一全文术语，再问清楚是谁要求看这个分数、准备用什么工具检测。
 
 <img alt="七步流程：1 删重复，2 写底稿，3 中→法→英，4 三道关，5 整篇送检，6 照清单改（回到第 2 步），7 合并交付" src="docs/img/flow.jpg">
 
-动笔前先冻结原版、统一术语，并问清谁要求分数、用什么工具。第 6 步改完回到第 2 步，一般两三轮。每一版送检前都要过三道关：
+之后按上面的七步循环跑：删重复，改写中文底稿，把中文先译成法文、再译成英文，过三道关，整篇送检，再照标红清单回到第二步继续改，一般两三轮就差不多了，最后合并交付。每一版送检前都要先过下面这三道关，免得像我们当初那样跑出个 4% 却把意思改歪了：
 
 <img alt="三道关：漂移关，意思变了没有；通读关，读一遍能懂吗；格式关，字数超了没有" src="docs/img/gates.jpg">
 
-## 安装
+## 安装与使用
+
+运行环境只要 Python 3.9 以上，不用装别的包。翻译需要 [DeepL API](https://www.deepl.com/pro-api) 密钥，检测需要 [Pangram](https://www.pangram.com) 账号。先把仓库装好：
 
 ```bash
 git clone https://github.com/dwdecon/econ-polish-ai-rate.git ~/.claude/skills/econ-polish-ai-rate
 ```
 
-需要 Python 3.9 以上，不用装别的包。翻译要有 [DeepL API](https://www.deepl.com/pro-api) 密钥，检测要有 [Pangram](https://www.pangram.com) 账号。
-
-密钥放在环境变量 `DEEPL_API_KEY`，或者存成 `~/.config/deepl/key`：
+DeepL 密钥可以放在环境变量 `DEEPL_API_KEY`，或者存成文件 `~/.config/deepl/key`：
 
 ```bash
 mkdir -p ~/.config/deepl && chmod 700 ~/.config/deepl
 read -rs K && printf %s "$K" > ~/.config/deepl/key && chmod 600 ~/.config/deepl/key; unset K   # 粘贴密钥后回车，屏幕上不显示
 ```
 
-## 使用
-
-在 Claude Code 里直接说：
+装好之后，在 Claude Code 里直接说话就能用，比如：
 
 - “帮我把第 3 节润色一下，AI 率降到 15% 以内”
 - “这段被标红了，为什么？怎么改？”
 - “和原版对一下，语义有没有漂移”
 
-脚本单独用：
+不想开 Claude Code 的话，仓库里的六个 Python 脚本也能单独用，各自做什么看下表：
 
 | 脚本 | 做什么 | 联网 |
 |---|---|---|
@@ -98,26 +118,23 @@ read -rs K && printf %s "$K" > ~/.config/deepl/key && chmod 600 ~/.config/deepl/
 | `scripts/to_tex.py` | 译文转 LaTeX，文献和图表引用没登记会报错 | 否 |
 | `scripts/check_tex.py 改前.tex 改后.tex` | 确认图表、公式、标签、引用没被改动 | 否 |
 
-`zhfren.py` 和 `to_tex.py` 先要有一份项目设置：复制 `assets/project-template/`，填上论文背景、术语和引用键，放在你自己的论文文件夹里，不要提交到公开仓库。
+不过运行 `zhfren.py` 和 `to_tex.py` 之前，得先有一份项目设置：复制 [assets/project-template/](assets/project-template/)，填上论文背景、术语和引用键，放在自己的论文文件夹里就行，不要提交到公开仓库。
 
 ## 隐私
 
-- 本仓库不含论文原文、作者信息和密钥，例子都是虚构的。
-- 翻译会把文稿发给 DeepL，检测会把文稿发给 Pangram。未发表的论文先看清所用套餐是否保留文本，送检前去掉作者信息。
-- 翻译脚本只连 DeepL 的官方接口，其余脚本不联网。
+这个仓库里没有论文原文、作者信息和密钥，文档里的例子都是虚构的。不过用到自己稿子上时要留心：翻译会把文稿发给 DeepL，检测会把文稿发给 Pangram。未发表的论文动手前先看清套餐是否保留文本，送检前去掉作者信息。脚本层面，翻译脚本只连 DeepL 官方接口，其余脚本都不联网。
 
-## 使用前请读
+## 局限与底线
 
-- **分数低不等于合规。** 用了 AI 起草或机器翻译，投稿时仍要按期刊和学校的要求声明。明令禁止使用 AI 的场合，不要用它。
-- 这里没有隐形字符、同形字或“humanizer”之类骗检测器的办法，也不接受这类贡献。
-- 检测器会误判，也会漏判，单个分数不能证明一篇文章是谁写的。
-- 最可靠的办法仍然是作者自己动笔写底稿。
+局限先摊在明面上：这里只有一篇论文、一个检测器、一个版本，没有第二篇验证。检测分数会波动，检测器也会更新，我们不保证别人的论文能得到同样的结果。
 
-本项目与 Anthropic、DeepL、Google、Pangram 没有关联。四张插画由 Gemini（Nano Banana）生成，两张数据图由 `docs/make_charts.py` 按 `docs/results.csv` 绘制。
+底线也得说清楚。分数低不等于合规，只要用了 AI 起草或机器翻译，投稿时仍要按期刊和学校的要求声明，明令禁止使用 AI 的场合不要用它。仓库里没有隐形字符、同形字或 humanizer 之类骗检测器的办法，也不接受这类贡献。检测器会误判也会漏判，单个分数证明不了文章是谁写的；兜一圈回来，最可靠的办法仍然是作者自己动笔写底稿。
+
+本项目与 Anthropic、DeepL、Google、Pangram 都没有关联。插画由 Gemini（Nano Banana）生成，数据图由 [docs/make_charts.py](docs/make_charts.py) 按 [docs/results.csv](docs/results.csv) 画出来，这份介绍也是 Gemini 重写的，数字和事实由我们逐条核对。
 
 ## English summary
 
-A Claude Code skill and a set of standalone Python scripts for polishing English economics papers written from Chinese drafts. It rewrites by paragraph type, translates Chinese → French → English with DeepL, checks for semantic drift against the original, and maps Pangram results back to paragraphs. On one paper, the body text went from 76% to 14% AI, and the first full draft had scored 99%. This is a single case with one detector, not a guarantee. A low score does not replace AI-use disclosure.
+`econ-polish-ai-rate` is a Claude Code skill and collection of standalone Python scripts for polishing English economics and management papers while prioritizing accuracy over AI detection scores. Across 36 Pangram 4.2 checks on one empirical paper, the initial model-written full manuscript scored 99% AI, and the main body (Section 2 through the appendix) dropped from 76% to 14% after revising the underlying drafts and removing repetition. All evidence comes from a single case and a single detector version, so similar results are not guaranteed. A low score never replaces required AI or machine-translation disclosures.
 
 ## License
 
