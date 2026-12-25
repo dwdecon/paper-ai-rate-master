@@ -2,13 +2,11 @@
 
 # econ-polish-ai-rate
 
-写英文实证论文的人多半遇到过这种尴尬：底稿交给大模型起草或润色一遍，英文看着挺像样，往 AI 检测工具里一丢却弹出个 99%。我们最初那版 10,630 词的全文原稿就是这个下场——模型直写并润色得干干净净，放到 Pangram 4.2 里一测，AI 率 99%。看来把英文修漂亮，并不能把 AI 率降下来。
+在写论文时，大家都遇到过一个尴尬：把底稿交给大语言模型起草或润色一遍，看着语言非常流畅，但是往 AI 检测网站一测却弹出 99%。在最近的 AI + 科研写作实操中，我们遇到了同样的难题：在人工 + AI 的写作中，大模型的润色非常漂亮，但是放到 Pangram 4.2 里一测，AI 率 99%。看来把英文修漂亮，并不能把 AI 率降下来（Pangram 是一个 AI 文本检测网站，会算出一篇文章里 AI 写的、AI 辅助的和人写的各占多少，再把可疑片段标成红色）。为了既把稿子改通顺，又把标红的比例降下来，我们做了 `econ-polish-ai-rate`，专门用于经管类英文论文的润色与降 AI 率。它打包成了 [Claude Code](https://claude.com/claude-code) 以及所有 agent 均可使用的 skill。
 
-这里先解释一句，Pangram 是一个 AI 文本检测网站，会算出一篇文章里 AI 写的、AI 辅助的和人写的各占多少，再把可疑片段标成红色。为了既把稿子改通顺，又把标红的比例降下来，我们做了 `econ-polish-ai-rate`，专门用于经管类英文论文的润色与降 AI 率。它打包成了 [Claude Code](https://claude.com/claude-code) 的 skill（也就是给 Claude Code 用的一套操作说明加脚本），里面的 Python 脚本也可以单独用。
+我们对于 AI 率降低的要求如下：意思准确排第一，通顺可读排第二，AI 率排第三。数字、显著性、结论强弱和引用，一概不许动。
 
-动笔之前我们定了个先后顺序：意思准确排第一，通顺可读排第二，AI 率排第三。数字、显著性、结论强弱和引用，一概不许动。
-
-## 36 次实测，先看结果
+## 从 36 次修改中提炼出的可复用 Skill
 
 所有数据都来自一篇真实的经管实证论文。我们在 Pangram 4.2 上测了 36 次，花了约 1,230 额度，逐次记录在 [docs/results.csv](docs/results.csv) 里，改完变差的几次也都留着，没删记录。下表是各部分从最初到最后采用版的对照：
 
@@ -93,6 +91,8 @@
 ```bash
 git clone https://github.com/dwdecon/econ-polish-ai-rate.git ~/.claude/skills/econ-polish-ai-rate
 ```
+
+上面这条命令是给 Claude Code 装的。用别的 agent 时，把仓库克隆到它的 skill 目录，或者直接让它先读 `SKILL.md` 再干活，只要它能读文件、能跑 Python 就行。
 
 DeepL 密钥可以放在环境变量 `DEEPL_API_KEY`，或者存成文件 `~/.config/deepl/key`：
 
