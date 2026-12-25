@@ -10,8 +10,6 @@
 - **误判最少。** [芝加哥大学的评测](https://www.chicagobooth.edu/review/do-ai-detectors-work-well-enough-trust)里，它几乎没把人写的判成 AI。
 - **管理学顶刊用过。** *Organization Science* 拿它[测了 6,957 篇投稿](https://faculty.wharton.upenn.edu/wp-content/uploads/2026/04/More-Versus-Better.pdf)。
 
-不过分数不能直接换算，人机混写的文本两家平均还差 17 分。学校认 Turnitin 的话，最后以 Turnitin 为准。
-
 为了既把稿子改通顺，又把标红的比例降下来，我们做了“论文降 AI 率大师”（`paper-ai-rate-master`），专门用于经管类英文论文的润色与降 AI 率。它打包成了 [Claude Code](https://claude.com/claude-code) 以及所有 agent 均可使用的 skill。
 
 我们对于 AI 率降低的要求如下：意思准确排第一，通顺可读排第二，AI 率排第三。数字、显著性、结论强弱和引用，一概不许动。
