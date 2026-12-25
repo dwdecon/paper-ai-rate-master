@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""由 results.csv 画 README 里的对比图（浅色、深色各一张 SVG）：python3 docs/make_charts.py"""
+"""由 results.csv 画 README 里的对比图（浅色、深色各一张 SVG）：python3 docs/make_charts.py
+
+README 的图片走 jsDelivr 镜像，并固定在某个提交上。换图以后先推送，再把 README 里 @ 后面的提交号改成新的。"""
 import csv, html, os
 HERE = os.path.dirname(os.path.abspath(__file__)); ROWS = {int(r['次数']): r for r in csv.DictReader(open(os.path.join(HERE, 'results.csv'), encoding='utf-8'))}
 THEME = {'light': dict(bg='#ffffff', ink='#1f2328', sub='#59636e', line='#d1d9e0', AI='#f47230', AI辅助='#00b894', 人写='#257de0', on={'AI': '#191919', 'AI辅助': '#191919', '人写': '#ffffff'}),
