@@ -14,7 +14,7 @@ DIR 里要有 config.json 和 glossary.tsv（见 assets/project-template）。
 import collections, concurrent.futures as cf, hashlib, html, json, os, re, sys, urllib.error, urllib.request
 import time, random
 
-OWN = 'econpolish-'                     # 本流水线建的术语表前缀；别人的术语表不碰
+OWN = 'econpolish-'   # 本流水线建的术语表前缀，别人的术语表不碰。沿用旧名，改了就认不出账号里已有的那份
 CJK = re.compile(r'[\u4e00-\u9fff]')
 CFG, TERMS = {}, []
 

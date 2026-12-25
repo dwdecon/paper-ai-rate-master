@@ -1,9 +1,9 @@
 ---
-name: econ-polish-ai-rate
-description: 经管英文论文的语言润色与 AI 率降低全流程，译文必须通顺可读：统一术语、作者中文底稿、按段落类型重写、DeepL 中文→法语→英文、只改错词错义、逐句查语义漂移、Pangram 检测、合并回 LaTeX 和中文稿。Use whenever the user wants to 润色论文, 降 AI 率, 降 AIGC 率, 过 AI 检测, 改标红段落, 中译英, 用 DeepL 翻译论文, 查 Pangram/GPTZero/Turnitin AI, 或问“语义有没有漂移”“和原版对一下”“读起来不通顺”, even if they only paste one flagged paragraph or only ask why the AI score is high. 不用于按审稿意见返修，也不用于从零起草论文。
+name: paper-ai-rate-master
+description: 论文降 AI 率大师，经管英文论文的语言润色与 AI 率降低全流程，译文必须通顺可读：统一术语、作者中文底稿、按段落类型重写、DeepL 中文→法语→英文、只改错词错义、逐句查语义漂移、Pangram 检测、合并回 LaTeX 和中文稿。Use whenever the user wants to 润色论文, 降 AI 率, 降 AIGC 率, 过 AI 检测, 改标红段落, 中译英, 用 DeepL 翻译论文, 查 Pangram/GPTZero/Turnitin AI, 或问“语义有没有漂移”“和原版对一下”“读起来不通顺”, even if they only paste one flagged paragraph or only ask why the AI score is high. 不用于按审稿意见返修，也不用于从零起草论文。
 ---
 
-# 经管论文润色与降 AI 率
+# 论文降 AI 率大师：经管论文润色与降 AI 率
 
 把作者的论文改成读起来像人写的英文，同时保证**意思、数字、结论强度一点不变**。
 
