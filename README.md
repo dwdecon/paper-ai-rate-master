@@ -1,10 +1,16 @@
-<img alt="一卷稿纸从左到右穿过三道拱门：左边满是标红，右边变成干净的文字" src="https://cdn.jsdelivr.net/gh/dwdecon/econ-polish-ai-rate@013dd5d/docs/img/hero.jpg">
+<img alt="一卷稿纸从左到右穿过三道拱门：左边满是标红，右边变成干净的文字" src="https://cdn.jsdelivr.net/gh/dwdecon/econ-polish-ai-rate@5ec8bba/docs/img/hero.jpg">
 
 # econ-polish-ai-rate
 
 在写论文时，大家都遇到过一个尴尬：把底稿交给大语言模型起草或润色一遍，看着语言非常流畅，但是往 AI 检测网站一测却弹出 99%。在最近的 AI + 科研写作实操中，我们遇到了同样的难题：在人工 + AI 的写作中，大模型的润色非常漂亮，但是放到 Pangram 4.2 里一测，AI 率 99%。看来把英文修漂亮，并不能把 AI 率降下来（Pangram 是一个 AI 文本检测网站，会算出一篇文章里 AI 写的、AI 辅助的和人写的各占多少，再把可疑片段标成红色）。为了既把稿子改通顺，又把标红的比例降下来，我们做了 `econ-polish-ai-rate`，专门用于经管类英文论文的润色与降 AI 率。它打包成了 [Claude Code](https://claude.com/claude-code) 以及所有 agent 均可使用的 skill。
 
 我们对于 AI 率降低的要求如下：意思准确排第一，通顺可读排第二，AI 率排第三。数字、显著性、结论强弱和引用，一概不许动。
+
+先看最直观的结果：同一篇论文，全文 AI 率从 **99%** 降到了 **14%**。
+
+<img alt="正文 AI 率，六条稿纸上橙色荧光笔的长度就是 AI 率：原稿 99%，照搬引言写法 76%，按段落类型重写 24%，照清单改一轮 16%，再改一轮 15%，删掉重复内容 14%；虚线是 15% 的目标" src="https://cdn.jsdelivr.net/gh/dwdecon/econ-polish-ai-rate@5ec8bba/docs/img/body.jpg">
+
+99% 是全文原稿一次测出来的。后来摘要引言和正文分开送检，最终版分别是 11% 和 14%，按词数合起来约 14%。图里从第二条起，画的是正文，也就是第 2 节至附录。
 
 ## 网上常见的降 AI 率方法，为什么不管用
 
@@ -47,18 +53,23 @@
 | 第 2 节至附录 | 76% | 14% | 10% / 76% | 11,885 |
 | 政策建议（单独送检） | 25% | 4% | 18% / 78% | 1,177 |
 
-其中第 2 节至附录的变化最曲折。我们本来打算直接照搬引言的写法，结果测出来还是 76%；改为按段落类型重写约六成段落后降到 24%；接着照检测器的标红清单改一轮到 16%，又改一轮到 15%，最后删掉重复内容落到 14%。正文六个版本的对比画在下面：
+其中第 2 节至附录的变化最曲折。我们本来打算直接照搬引言的写法，结果测出来还是 76%；改为按段落类型重写约六成段落后降到 24%；接着照检测器的标红清单改一轮到 16%，又改一轮到 15%，最后删掉重复内容落到 14%。六个版本的对比就是开头那张图，AI 辅助和人写各占多少，折在下面：
+
+<details>
+<summary>展开看 AI、AI 辅助、人写各占多少</summary>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/dwdecon/econ-polish-ai-rate@013dd5d/docs/ai-rate-fulltext-dark.svg">
-  <img alt="正文 AI 率对比：原稿 99%，照搬引言写法 76%，按段落类型重写 24%，照清单改 16%，再改 15%，删重复 14%" src="https://cdn.jsdelivr.net/gh/dwdecon/econ-polish-ai-rate@013dd5d/docs/ai-rate-fulltext-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/dwdecon/econ-polish-ai-rate@5ec8bba/docs/ai-rate-fulltext-dark.svg">
+  <img alt="正文 AI 率对比：原稿 99%，照搬引言写法 76%，按段落类型重写 24%，照清单改 16%，再改 15%，删重复 14%" src="https://cdn.jsdelivr.net/gh/dwdecon/econ-polish-ai-rate@5ec8bba/docs/ai-rate-fulltext-light.svg">
 </picture>
+
+</details>
 
 ## 摘要和引言走过的四步弯路
 
 这套办法怎么试出来的，看摘要和引言这 12 次检测最清楚，前后走了四步：
 
-<img alt="摘要和引言的四步：1 调翻译，59% 到 31%，有降但不够；2 零散改，24% 到 42% 来回反复；3 一起重写，4%，降下来了但意思走了样；4 改回原意，11%，采用这一版" src="https://cdn.jsdelivr.net/gh/dwdecon/econ-polish-ai-rate@013dd5d/docs/img/story.jpg">
+<img alt="摘要和引言的四步：1 调翻译，59% 到 31%，有降但不够；2 零散改，24% 到 42% 来回反复；3 一起重写，4%，降下来了但意思走了样；4 改回原意，11%，采用这一版" src="https://cdn.jsdelivr.net/gh/dwdecon/econ-polish-ai-rate@5ec8bba/docs/img/story.jpg">
 
 第一步折腾翻译。改规则、先编辑中文底稿、先译成法文再译成英文，一轮轮试下来，AI 率从 59% 降到 31%，有降但还不够。
 
@@ -72,8 +83,8 @@
 <summary>展开看 12 次检测的明细</summary>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/dwdecon/econ-polish-ai-rate@013dd5d/docs/ai-rate-intro-dark.svg">
-  <img alt="摘要和引言 12 次检测，按四步分组。调翻译：59%、74%、47%、41%、31%；零散改：39%、24%、42%、30%；一起重写：4%；改回原意：11%、11%" src="https://cdn.jsdelivr.net/gh/dwdecon/econ-polish-ai-rate@013dd5d/docs/ai-rate-intro-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/dwdecon/econ-polish-ai-rate@5ec8bba/docs/ai-rate-intro-dark.svg">
+  <img alt="摘要和引言 12 次检测，按四步分组。调翻译：59%、74%、47%、41%、31%；零散改：39%、24%、42%、30%；一起重写：4%；改回原意：11%、11%" src="https://cdn.jsdelivr.net/gh/dwdecon/econ-polish-ai-rate@5ec8bba/docs/ai-rate-intro-light.svg">
 </picture>
 
 </details>
@@ -82,7 +93,7 @@
 
 几轮试下来我们才死心：翻译规则、切句方式和翻译软件都换过一遍，被标红的段落还是没救回来。真正起作用的，是改中文底稿的写法。
 
-<img alt="左：换三次翻译，标红还在。右：重写底稿，标红留在旧稿上" src="https://cdn.jsdelivr.net/gh/dwdecon/econ-polish-ai-rate@013dd5d/docs/img/lesson.jpg">
+<img alt="左：换三次翻译，标红还在。右：重写底稿，标红留在旧稿上" src="https://cdn.jsdelivr.net/gh/dwdecon/econ-polish-ai-rate@5ec8bba/docs/img/lesson.jpg">
 
 就算改底稿，同一段反复死磕，收益也很快见底。正文第一轮改了 15 个大半被标红的段落，5 段基本不再标红；第二轮改 11 段，只救回 2 段；第三轮改 7 段，一段也没有。
 
@@ -108,15 +119,24 @@
 
 动笔前先别急着改词句，把准备工作做完：冻结原版文稿、统一全文术语，再问清楚是谁要求看这个分数、准备用什么工具检测。
 
-<img alt="七步流程：1 删重复，2 写底稿，3 中→法→英，4 三道关，5 整篇送检，6 照清单改（回到第 2 步），7 合并交付" src="https://cdn.jsdelivr.net/gh/dwdecon/econ-polish-ai-rate@013dd5d/docs/img/flow.jpg">
+<img alt="七步流程：1 删重复，2 写底稿，3 中→法→英，4 三道关，5 整篇送检，6 照清单改（回到第 2 步），7 合并交付" src="https://cdn.jsdelivr.net/gh/dwdecon/econ-polish-ai-rate@5ec8bba/docs/img/flow.jpg">
 
 之后按上面的七步循环跑：删重复，改写中文底稿，把中文先译成法文、再译成英文，过三道关，整篇送检，再照标红清单回到第二步继续改，一般两三轮就差不多了，最后合并交付。每一版送检前都要先过下面这三道关，免得像我们当初那样跑出个 4% 却把意思改歪了：
 
-<img alt="三道关：漂移关，意思变了没有；通读关，读一遍能懂吗；格式关，字数超了没有" src="https://cdn.jsdelivr.net/gh/dwdecon/econ-polish-ai-rate@013dd5d/docs/img/gates.jpg">
+<img alt="三道关：漂移关，意思变了没有；通读关，读一遍能懂吗；格式关，字数超了没有" src="https://cdn.jsdelivr.net/gh/dwdecon/econ-polish-ai-rate@5ec8bba/docs/img/gates.jpg">
 
 ## 安装与使用
 
-运行环境只要 Python 3.9 以上，不用装别的包。翻译需要 [DeepL API](https://www.deepl.com/pro-api) 密钥，检测需要 [Pangram](https://www.pangram.com) 账号。先把仓库装好：
+运行环境只要 Python 3.9 以上，不用装别的包。另外要准备两个账号，翻译用 DeepL，检测用 Pangram，入口都在这里，点进去就能注册：
+
+| 服务 | 注册 | 密钥 | 费用（2026 年 12 月查的） |
+| --- | --- | --- | --- |
+| DeepL API（翻译） | [注册 Developer 套餐](https://www.deepl.com/en/signup?cta=checkout&is_api=true&productId=api-developer) | [复制 API 密钥](https://www.deepl.com/your-account/keys) | 免费，一次性送 100 万字符，够一篇论文走好几遍；用完看[付费套餐](https://www.deepl.com/en/pro#api) |
+| Pangram（检测） | [注册账号](https://www.pangram.com/signup) | 网页送检不用密钥；想接程序再去[申请 API](https://www.pangram.com/solutions/api) | 免费版每天 20 额度，约 2,000 词，够测一次摘要加短引言；个人版每月 20 美元、30 万词，见[价格页](https://www.pangram.com/pricing) |
+
+注册 DeepL 时有两个小坑。一是平时用网页翻译的账号不能直接拿来用，要先退出，[另外注册一个 API 账号](https://developers.deepl.com/docs/getting-started/quickstart)。二是“不拿你的文本做训练”这一条，套餐页只写在付费的 Growth 里，免费的 Developer 没写，论文还没发表的话，自己掂量一下。
+
+先把仓库装好：
 
 ```bash
 git clone https://github.com/dwdecon/econ-polish-ai-rate.git ~/.claude/skills/econ-polish-ai-rate
@@ -160,7 +180,7 @@ read -rs K && printf %s "$K" > ~/.config/deepl/key && chmod 600 ~/.config/deepl/
 
 底线也得说清楚。分数低不等于合规，只要用了 AI 起草或机器翻译，投稿时仍要按期刊和学校的要求声明，明令禁止使用 AI 的场合不要用它。仓库里没有隐形字符、同形字或 humanizer 之类骗检测器的办法，也不接受这类贡献。检测器会误判也会漏判，单个分数证明不了文章是谁写的；兜一圈回来，最可靠的办法仍然是作者自己动笔写底稿。
 
-本项目与 Anthropic、DeepL、Google、Pangram 都没有关联。插画由 Gemini（Nano Banana）生成，数据图由 [docs/make_charts.py](docs/make_charts.py) 按 [docs/results.csv](docs/results.csv) 画出来，这份介绍也是 Gemini 重写的，数字和事实由我们逐条核对。
+本项目与 Anthropic、DeepL、Google、Pangram 都没有关联。插画由 Gemini（Nano Banana）生成，其中“正文 AI 率”那张是照着按比例画好的底图重画的，橙色长度我们量过，误差不到 2 个百分点。折叠起来的明细图由 [docs/make_charts.py](docs/make_charts.py) 按 [docs/results.csv](docs/results.csv) 画出来，这份介绍也是 Gemini 重写的，数字和事实由我们逐条核对。
 
 ## English summary
 
